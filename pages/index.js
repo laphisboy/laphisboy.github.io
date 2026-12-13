@@ -68,7 +68,7 @@ const Home = () => {
           </Box>
 
           <Box>
-            <Heading as="h1" fontSize={{ base: '4xl', md: '5xl' }} lineHeight="1.1">Young Sun Choi</Heading>
+            <Heading as="h1" id="hero-name" fontSize={{ base: '4xl', md: '5xl' }} lineHeight="1.1">Young Sun Choi</Heading>
             <Text color="textMuted" mt={2}>Ph.D. Student, Visual Intelligence Lab, Yonsei University</Text>
             <Text lineHeight="1.75" mt={5}>
               I am a Ph.D. student at Yonsei University, interested in 3D Computer Vision.
