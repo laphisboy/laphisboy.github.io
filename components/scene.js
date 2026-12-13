@@ -58,7 +58,7 @@ function fit(obj, height) {
   return wrap
 }
 
-const Scene = () => {
+const Scene = ({ zoom = 1 }) => {
   const refContainer = useRef()
   const [loading, setLoading] = useState(true)
   const refRenderer = useRef()
@@ -105,6 +105,8 @@ const Scene = () => {
     )
     const scale = scH * 0.007 + 4.8
     const camera = new THREE.OrthographicCamera(-scale, scale, scale, -scale, 0.01, 50000)
+    camera.zoom = zoom
+    camera.updateProjectionMatrix()
     camera.position.copy(initialCameraPosition)
     camera.lookAt(target)
 
@@ -151,7 +153,7 @@ const Scene = () => {
         scene.add(portrait)
 
         mouse = fit(m.scene, 1.4)
-        mouse.position.set(4.5, 1.6, 0)
+        mouse.position.set(4.5 / Math.sqrt(zoom), 1.6, 0)
         scene.add(mouse)
 
         dragControls = new DragControls([mouse], camera, renderer.domElement)

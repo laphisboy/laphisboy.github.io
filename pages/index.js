@@ -1,168 +1,95 @@
-import React from 'react';
+import { useState } from 'react'
 import {
-  Link,
-  Container,
-  Heading,
   Box,
   Button,
-  List,
-  ListItem,
+  ButtonGroup,
+  Grid,
+  Heading,
+  HStack,
+  Icon,
+  Link,
+  Text,
   useToast,
-  useColorModeValue,
+  useColorModeValue
 } from '@chakra-ui/react'
-import Paragraph from '../components/paragraph'
-import { BioSection, BioYear } from '../components/bio'
 import Layout from '../components/layouts/article'
-import Section from '../components/section'
-import { IoLogoGithub, IoMailUnread, IoSchool } from 'react-icons/io5'
+import { IoLogoGithub, IoMailUnread, IoFlask } from 'react-icons/io5'
 import { SiGooglescholar } from 'react-icons/si'
 import Scene from '../components/scene'
 import Publications from '../components/publications'
 
+const SERIF = "'Source Serif 4', serif"
+const EMAIL = 'youngsun.choi@yonsei.ac.kr'
+const LINKS = [
+  [IoLogoGithub, 'GitHub', 'https://github.com/laphisboy'],
+  [SiGooglescholar, 'Scholar', 'https://scholar.google.com/citations?user=I1-37BoAAAAJ'],
+  [IoFlask, 'VILAB', 'https://vilab.yonsei.ac.kr/']
+]
+const linkStyle = { color: 'accent', fontSize: 'sm', fontWeight: 'medium', display: 'inline-flex', alignItems: 'center', gap: 1.5 }
+
 const Home = () => {
   const toast = useToast()
-  const portrait = useColorModeValue(
-    '/images/real_portrait_1536.png',
-    '/images/mesh_portrait.png'
-  )
+  const [is2d, set2d] = useState(true)
+  const portrait = useColorModeValue('/images/real_portrait_1536.png', '/images/mesh_portrait.png')
+  const size = { base: '190px', md: '250px' }
+
+  const copyEmail = () => {
+    navigator.clipboard.writeText(EMAIL)
+    toast({
+      title: 'Email copied!',
+      description: `${EMAIL} has been copied to clipboard`,
+      status: 'success',
+      duration: 2000,
+      isClosable: true
+    })
+  }
+
   return (
-  <Layout>
-    <Container maxW="1000px" mx="auto" px={4}>
-      <Box display="flex" flexDirection="column" alignItems="center" mb={8}>
-        <Scene />
-      </Box>
-
-      <Box maxW="800px" mx="auto">
-        <Box display={{ lg: 'flex' }} alignItems="center">
-          <Box flexGrow={1} textAlign={{ base: "center", lg: "left" }}>
-        <Heading as="h2" variant="page-title">
-          Young Sun Choi
-        </Heading>
-        <p><b>Ph.D. Student</b> <br/>Yonsei University</p>
+    <Layout>
+      <Box maxW="768px" mx="auto" pt={{ base: 4, md: 14 }} sx={{ 'h1,h3,h4': { fontFamily: SERIF, fontWeight: 600 } }}>
+        <Grid
+          templateColumns={{ base: '1fr', md: '320px 1fr' }}
+          gap={8}
+          alignItems="center"
+          sx={{ '.voxel-scene': { width: { base: '240px', md: '320px' }, height: { base: '240px', md: '320px' }, margin: '0 auto' } }}
+        >
+          <Box>
+            <Box position="relative">
+              <Box visibility={is2d ? 'hidden' : 'visible'}><Scene zoom={1.6} /></Box>
+              {is2d && (
+                <Box as="img" src={portrait} alt="Young Sun Choi" position="absolute" top="50%" left="50%"
+                  transform="translate(-50%, -50%)" w={size} h={size} borderRadius="full" objectFit="cover" />
+              )}
+            </Box>
+            <ButtonGroup size="xs" isAttached variant="outline" colorScheme="teal" display="flex" justifyContent="center" mt={2}>
+              <Button isActive={!is2d} onClick={() => set2d(false)}>3D</Button>
+              <Button isActive={is2d} onClick={() => set2d(true)}>2D</Button>
+            </ButtonGroup>
           </Box>
-          <Box
-            flexShrink={0}
-            mt={{ base: 4, md: 0 }}
-            ml={{ md: 6 }}
-            textAlign="center"
-          >
-          <Box
-            borderColor="borderMain"
-            borderWidth={2}
-            borderStyle="solid"
-            w="150px"
-            h="150px"
-            display="inline-block"
-            borderRadius="full"
-            overflow="hidden"
-            bg="panelBg"
-          >
-            <img
-              src={portrait}
-              alt="Young Sun Choi"
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
+
+          <Box>
+            <Heading as="h1" fontSize={{ base: '4xl', md: '5xl' }} lineHeight="1.1">Young Sun Choi</Heading>
+            <Text color="textMuted" mt={2}>Ph.D. Student, Visual Intelligence Lab, Yonsei University</Text>
+            <Text lineHeight="1.75" mt={5}>
+              I am a Ph.D. student at Yonsei University, interested in 3D Computer Vision.
+              My research is driven by the goal of enhancing reconstruction quality and developing 3D models more practical for real-world applications.
+              I am always open to exploring creative challenges and collaborations.
+              Please feel free to contact me!
+            </Text>
+            <HStack spacing={5} wrap="wrap" mt={5}>
+              <Link as="button" onClick={copyEmail} {...linkStyle}><Icon as={IoMailUnread} />Email</Link>
+              {LINKS.map(([I, label, href]) => (
+                <Link key={label} href={href} isExternal {...linkStyle}><Icon as={I} />{label}</Link>
+              ))}
+            </HStack>
           </Box>
-        </Box>
-        </Box>
+        </Grid>
+
+        <Heading as="h3" fontSize="2xl" mt={14} mb={1}>Publications</Heading>
+        <Publications />
       </Box>
-
-      <Section delay={0.1}>
-        <Box maxW="800px" mx="auto">
-          <Heading as="h3" variant="section-title">
-            About me
-          </Heading>
-          <Paragraph>
-            I am a Ph.D. student at Yonsei University, interested in 3D Computer Vision. 
-            My research is driven by the goal of enhancing reconstruction quality and developing 3D models more practical for real-world applications. 
-            I am always open to exploring creative challenges and collaborations. 
-            Please feel free to contact me!
-          </Paragraph>
-        </Box>
-      </Section>
-
-
-      <Section delay={0.2}>
-        <Box maxW="800px" mx="auto">
-          <Heading as="h3" variant="section-title">
-            Links
-          </Heading>
-        <List>
-          <ListItem>
-            <Button
-              variant="ghost"
-              size="sm"
-              colorScheme="teal"
-              leftIcon={<IoMailUnread/>}
-              onClick={() => {
-                navigator.clipboard.writeText('youngsun.choi@yonsei.ac.kr');
-                toast({
-                  title: "Email copied!",
-                  description: "youngsun.choi@yonsei.ac.kr has been copied to clipboard",
-                  status: "success",
-                  duration: 2000,
-                  isClosable: true,
-                });
-              }}
-            >
-              youngsun.choi@yonsei.ac.kr
-            </Button>
-          </ListItem>
-          <ListItem>
-            <Link href="https://github.com/laphisboy" target="_blank">
-              <Button
-                variant="ghost"
-                size="sm"
-                colorScheme="teal"
-                leftIcon={<IoLogoGithub />}
-              >
-                @laphisboy
-              </Button>
-            </Link>
-          </ListItem>
-          <ListItem>
-            <Link href="https://scholar.google.com/citations?user=I1-37BoAAAAJ" target="_blank">
-              <Button
-                variant="ghost"
-                size="sm"
-                colorScheme="teal"
-                leftIcon={<SiGooglescholar />}
-              >
-                Google Scholar
-              </Button>
-            </Link>
-          </ListItem>
-          <ListItem>
-            <Link href="https://vilab.yonsei.ac.kr/" target="_blank">
-              <Button
-                variant="ghost"
-                size="sm"
-                colorScheme="teal"
-                leftIcon={<IoSchool />}
-              >
-                Yonsei VILAB
-              </Button>
-            </Link>
-          </ListItem>
-        </List>
-        </Box>
-      </Section>
-
-      <Section delay={0.3}>
-        <Box maxW="800px" mx="auto">
-          <Heading as="h3" variant="section-title">
-            Publications
-          </Heading>
-          <Publications />
-        </Box>
-      </Section>
-
-      <Box align="center" h="2em">
-      </Box>
-
-    </Container>
-  </Layout>
-  );
-};
+    </Layout>
+  )
+}
 
 export default Home
