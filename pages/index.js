@@ -9,8 +9,7 @@ import {
   Icon,
   Link,
   Text,
-  useToast,
-  useColorModeValue
+  useToast
 } from '@chakra-ui/react'
 import Layout from '../components/layouts/article'
 import { IoLogoGithub, IoMailUnread, IoFlask } from 'react-icons/io5'
@@ -30,7 +29,6 @@ const linkStyle = { color: 'accent', fontSize: 'sm', fontWeight: 'medium', displ
 const Home = () => {
   const toast = useToast()
   const [is2d, set2d] = useState(true)
-  const portrait = useColorModeValue('/images/real_portrait_1536.png', '/images/mesh_portrait.png')
   const size = { base: '190px', md: '250px' }
 
   const copyEmail = () => {
@@ -56,10 +54,12 @@ const Home = () => {
           <Box>
             <Box position="relative">
               <Box visibility={is2d ? 'hidden' : 'visible'}><Scene zoom={1.6} /></Box>
-              {is2d && (
-                <Box as="img" src={portrait} alt="Young Sun Choi" position="absolute" top="50%" left="50%"
-                  transform="translate(-50%, -50%)" w={size} h={size} borderRadius="full" objectFit="cover" />
-              )}
+              {/* CSS-based switch so the static HTML shows the right image before hydration */}
+              {is2d && [['/images/real_portrait_1536.png', 'block', 'none'], ['/images/mesh_portrait.png', 'none', 'block']].map(([src, light, dark]) => (
+                <Box key={src} as="img" src={src} alt="Young Sun Choi" position="absolute" top="50%" left="50%"
+                  transform="translate(-50%, -50%)" w={size} h={size} borderRadius="full" objectFit="cover"
+                  display={light} _dark={{ display: dark }} />
+              ))}
             </Box>
             <ButtonGroup size="xs" isAttached variant="outline" colorScheme="teal" display="flex" justifyContent="center" mt={2}>
               <Button isActive={!is2d} onClick={() => set2d(false)}>3D</Button>
