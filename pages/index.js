@@ -15,6 +15,7 @@ import { BioSection, BioYear } from '../components/bio'
 import Layout from '../components/layouts/article'
 import Section from '../components/section'
 import { IoLogoGithub, IoMailUnread, IoSchool } from 'react-icons/io5'
+import { SiGooglescholar } from 'react-icons/si'
 import Scene from '../components/scene'
 import Publications from '../components/publications'
 
@@ -90,6 +91,7 @@ const Home = () => {
           <ListItem>
             <Button
               variant="ghost"
+              size="sm"
               colorScheme="teal"
               leftIcon={<IoMailUnread/>}
               onClick={() => {
@@ -110,6 +112,7 @@ const Home = () => {
             <Link href="https://github.com/laphisboy" target="_blank">
               <Button
                 variant="ghost"
+                size="sm"
                 colorScheme="teal"
                 leftIcon={<IoLogoGithub />}
               >
@@ -118,9 +121,22 @@ const Home = () => {
             </Link>
           </ListItem>
           <ListItem>
+            <Link href="https://scholar.google.com/citations?user=I1-37BoAAAAJ" target="_blank">
+              <Button
+                variant="ghost"
+                size="sm"
+                colorScheme="teal"
+                leftIcon={<SiGooglescholar />}
+              >
+                Google Scholar
+              </Button>
+            </Link>
+          </ListItem>
+          <ListItem>
             <Link href="https://vilab.yonsei.ac.kr/" target="_blank">
               <Button
                 variant="ghost"
+                size="sm"
                 colorScheme="teal"
                 leftIcon={<IoSchool />}
               >
