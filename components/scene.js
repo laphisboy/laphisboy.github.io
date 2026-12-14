@@ -11,13 +11,15 @@ import { Box, Spinner } from '@chakra-ui/react'
 // mipmaps: false stops the GPU averaging across the atlas's many small UV
 // islands (what makes skin bleed onto hair); costs some shimmer when rotating.
 const MAT = {
-  metalness: 0.1,
-  roughness: 0.8,
-  envIntensity: 1.0,
+  metalness: 0.0,
+  roughness: 1.0,
+  envIntensity: 0.15,
   dropRoughnessMap: true,
-  mipmaps: false
+  dropNormalMap: true,
+  mipmaps: false,
+  tint: [1.662, 1.443, 1.125]   // linear RGB multiplier so the lit mesh matches the 2D image's colors
 }
-const LIGHT = { ambient: 0.55, key: 0.6, rim: 1.6 }
+const LIGHT = { ambient: 0.02, key: 150, rim: 0.3, fill: 0.6, keyPos: [13, 8, -15] }   // keyPos: camera space (right, up, back); subject ~20 ahead
 
 // Logo position on the shirt, as fractions of the portrait's bbox. +x = viewer's right.
 const CHEST = { x: 0.30, y: -0.42, z: 0.46 }
@@ -27,12 +29,15 @@ const SNAP_DISTANCE = 2.5
 function tuneMaterials(obj, maxAnisotropy) {
   obj.traverse(o => {
     if (!o.isMesh || !o.material) return
+    o.castShadow = o.receiveShadow = true
     const m = o.material
+    m.color.setRGB(...MAT.tint)
     m.metalness = MAT.metalness
     m.metalnessMap = null
     m.roughness = MAT.roughness
     m.envMapIntensity = MAT.envIntensity
     if (MAT.dropRoughnessMap) m.roughnessMap = null
+    if (MAT.dropNormalMap) m.normalMap = null
     for (const t of [m.map, m.normalMap, m.roughnessMap]) {
       if (!t) continue
       t.anisotropy = maxAnisotropy
@@ -88,32 +93,52 @@ const Scene = ({ zoom = 1 }) => {
     const scene = new THREE.Scene()
     const pmrem = new THREE.PMREMGenerator(renderer)
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+    scene.environmentIntensity = MAT.envIntensity   // three >= r163 ignores material.envMapIntensity for scene.environment
 
     scene.add(new THREE.AmbientLight(0xffffff, LIGHT.ambient))
-    const key = new THREE.DirectionalLight(0xffffff, LIGHT.key)
-    key.position.set(4, 6, 8)
-    scene.add(key)
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    const key = new THREE.SpotLight(0xffffff, LIGHT.key, 0, 0.6, 0.9)   // soft-edged studio light that casts shadows
+    key.castShadow = true
+    key.shadow.mapSize.set(2048, 2048)
+    key.shadow.camera.far = 40
+    key.shadow.bias = -0.0003
+    key.shadow.normalBias = 0.02
     const rim = new THREE.DirectionalLight(0xffffff, LIGHT.rim)
     rim.position.set(-6, 4, -8)
     scene.add(rim)
 
-    const target = new THREE.Vector3(0, 3, 0)
+    const VIEW = { az: -4, el: 10, y: 0.05, zoom: 1.0 }   // start view matches the 2D image (mesh_portrait.png)
+    const target = new THREE.Vector3(0, 3 + VIEW.y, 0)
     const initialCameraPosition = new THREE.Vector3(
-      20 * Math.sin(0.2 * Math.PI),
-      10,
-      20 * Math.cos(0.2 * Math.PI)
+      20 * Math.sin(VIEW.az * Math.PI / 180),
+      target.y + 20 * Math.tan(VIEW.el * Math.PI / 180),
+      20 * Math.cos(VIEW.az * Math.PI / 180)
     )
     const scale = scH * 0.007 + 4.8
     const camera = new THREE.OrthographicCamera(-scale, scale, scale, -scale, 0.01, 50000)
-    camera.zoom = zoom
+    camera.zoom = zoom * VIEW.zoom
     camera.updateProjectionMatrix()
     camera.position.copy(initialCameraPosition)
     camera.lookAt(target)
+    key.position.set(...LIGHT.keyPos)   // key light rides with the camera: front, upper right
+    key.target.position.set(0, 0, -20)
+    camera.add(key, key.target)
+    const fill = new THREE.DirectionalLight(0xffffff, LIGHT.fill)   // shadowless front fill, also rides with the camera
+    fill.position.set(0, 3, 0)
+    fill.target.position.set(0, 0, -20)
+    camera.add(fill, fill.target)
+    scene.add(camera)
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.autoRotate = true
     controls.autoRotateSpeed = 0.2
     controls.target = target
+    // turntable only: keep the initial elevation, no pan, zoom 0.5x..1.3x
+    controls.minPolarAngle = controls.maxPolarAngle = Math.atan2(20, initialCameraPosition.y - target.y)
+    controls.enablePan = false
+    controls.minZoom = zoom * 0.5
+    controls.maxZoom = zoom * 1.3
 
     let portrait = null
     let mouse = null
@@ -122,7 +147,6 @@ const Scene = ({ zoom = 1 }) => {
     let snap = 0
     let hovering = false
     let req = null
-    let frame = 0
 
     const loader = new GLTFLoader()
     const load = url => new Promise((res, rej) => loader.load(url, res, undefined, rej))
@@ -143,7 +167,7 @@ const Scene = ({ zoom = 1 }) => {
       }
     }
 
-    Promise.all([load('/mesh/portrait.glb'), load('/mesh/mouse.glb')])
+    Promise.all([load('/mesh/portrait_v2.glb'), load('/mesh/mouse.glb')])
       .then(([p, m]) => {
         const maxAniso = renderer.capabilities.getMaxAnisotropy()
         tuneMaterials(p.scene, maxAniso)
@@ -189,18 +213,7 @@ const Scene = ({ zoom = 1 }) => {
 
     const animate = () => {
       req = requestAnimationFrame(animate)
-      frame = frame <= 100 ? frame + 1 : frame
-
-      if (frame <= 100) {
-        const p = initialCameraPosition
-        const rot = -Math.sqrt(1 - Math.pow(frame / 120 - 1, 4)) * Math.PI * 20
-        camera.position.y = 10
-        camera.position.x = p.x * Math.cos(rot) + p.z * Math.sin(rot)
-        camera.position.z = p.z * Math.cos(rot) - p.x * Math.sin(rot)
-        camera.lookAt(target)
-      } else {
-        controls.update()
-      }
+      controls.update()
 
       if (portrait) portrait.rotation.y += 0.0004
 
@@ -244,6 +257,7 @@ const Scene = ({ zoom = 1 }) => {
       controls.dispose()
       renderer.domElement.remove()
       renderer.dispose()
+      renderer.forceContextLoss()   // free the WebGL context now; 3D remounts on every click
     }
   }, [])
 

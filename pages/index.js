@@ -9,12 +9,14 @@ import {
   Icon,
   Link,
   Text,
+  useColorMode,
   useToast
 } from '@chakra-ui/react'
 import Layout from '../components/layouts/article'
 import { IoLogoGithub, IoMailUnread, IoFlask } from 'react-icons/io5'
 import { SiGooglescholar } from 'react-icons/si'
 import Scene from '../components/scene'
+import SplatView from '../components/splat-view'
 import Publications from '../components/publications'
 
 const SERIF = "'Source Serif 4', serif"
@@ -28,6 +30,7 @@ const linkStyle = { color: 'accent', fontSize: 'sm', fontWeight: 'medium', displ
 
 const Home = () => {
   const toast = useToast()
+  const { colorMode } = useColorMode()
   const [is2d, set2d] = useState(true)
   const size = { base: '190px', md: '250px' }
 
@@ -53,7 +56,12 @@ const Home = () => {
         >
           <Box>
             <Box position="relative">
-              <Box visibility={is2d ? 'hidden' : 'visible'}><Scene zoom={1.6} /></Box>
+              {/* 3D mounts on click so it starts at the 2D pose: splat in light mode, mesh (with the mouse) in dark mode */}
+              {is2d
+                ? <Box className="voxel-scene" />
+                : colorMode === 'light'
+                  ? <Box position="relative" top={{ base: '-41px', md: '-54px' }} left={{ base: '1px', md: '2px' }}><SplatView url="/splat/portrait.ply" /></Box>  // principal point of the 2D photo
+                  : <Scene zoom={1.6} />}
               {/* CSS-based switch so the static HTML shows the right image before hydration */}
               {is2d && [['/images/real_portrait_1536.png', 'block', 'none'], ['/images/mesh_portrait.png', 'none', 'block']].map(([src, light, dark]) => (
                 <Box key={src} as="img" src={src} alt="Young Sun Choi" position="absolute" top="50%" left="50%"

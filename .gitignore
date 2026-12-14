@@ -33,3 +33,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 3D portrait work area (photos, training, tools); only public/splat/ is deployed
+/public/3dgs/
+# kept locally, not deployed: old mesh, unused splat format, ply/spz comparison page
+/public/mesh/portrait.glb
+/public/splat/portrait.spz
+/pages/splat-demo.js
