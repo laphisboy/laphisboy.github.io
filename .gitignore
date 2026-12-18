@@ -40,3 +40,4 @@ next-env.d.ts
 /public/mesh/portrait.glb
 /public/splat/portrait.spz
 /pages/splat-demo.js
+/pages/email-demo.js

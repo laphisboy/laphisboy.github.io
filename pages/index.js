@@ -9,8 +9,8 @@ import {
   Icon,
   Link,
   Text,
-  useColorMode,
-  useToast
+  Tooltip,
+  useColorMode
 } from '@chakra-ui/react'
 import Layout from '../components/layouts/article'
 import { IoLogoGithub, IoMailUnread, IoFlask } from 'react-icons/io5'
@@ -29,20 +29,15 @@ const LINKS = [
 const linkStyle = { color: 'accent', fontSize: 'sm', fontWeight: 'medium', display: 'inline-flex', alignItems: 'center', gap: 1.5 }
 
 const Home = () => {
-  const toast = useToast()
   const { colorMode } = useColorMode()
   const [is2d, set2d] = useState(true)
   const size = { base: '190px', md: '250px' }
 
+  const [copied, setCopied] = useState(false)
   const copyEmail = () => {
     navigator.clipboard.writeText(EMAIL)
-    toast({
-      title: 'Email copied!',
-      description: `${EMAIL} has been copied to clipboard`,
-      status: 'success',
-      duration: 2000,
-      isClosable: true
-    })
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
   }
 
   return (
@@ -85,7 +80,9 @@ const Home = () => {
               Please feel free to contact me!
             </Text>
             <HStack spacing={5} wrap="wrap" mt={5}>
-              <Link as="button" onClick={copyEmail} {...linkStyle}><Icon as={IoMailUnread} />Email</Link>
+              <Tooltip label={copied ? 'Copied' : EMAIL} closeOnClick={false} hasArrow placement="top" fontSize="xs" fontWeight="normal" px={2.5} py={1} borderRadius="md">
+                <Link as="button" onClick={copyEmail} {...linkStyle}><Icon as={IoMailUnread} />Email</Link>
+              </Tooltip>
               {LINKS.map(([I, label, href]) => (
                 <Link key={label} href={href} isExternal {...linkStyle}><Icon as={I} />{label}</Link>
               ))}
